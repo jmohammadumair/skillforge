@@ -1,0 +1,1 @@
+using skill as service from '../../srv/service';

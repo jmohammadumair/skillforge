@@ -1,0 +1,102 @@
+{
+    "_version": "1.12.0",
+    "sap.app": {
+        "id": "skillforge.ui",
+        "type": "application",
+        "i18n": "i18n/i18n.properties",
+        "title": "{{appTitle}}",
+        "description": "{{appDescription}}",
+        "applicationVersion": {
+            "version": "1.0.0"
+        }
+    },
+    "sap.ui": {
+        "technology": "UI5",
+        "deviceTypes": {
+            "desktop": true,
+            "tablet": true,
+            "phone": true
+        }
+    },
+    "sap.ui5": {
+        "rootView": {
+            "viewName": "skillforge.ui.view.App",
+            "type": "XML",
+            "id": "app"
+        },
+        "dependencies": {
+            "minUI5Version": "1.120.0",
+            "libs": {
+                "sap.m": {},
+                "sap.ui.comp": {},
+                "sap.f": {},
+                "sap.tnt": {},
+                "sap.ui.table": {}
+            }
+        },
+        "models": {
+            "i18n": {
+                "type": "sap.ui.model.resource.ResourceModel",
+                "settings": {
+                    "bundleName": "skillforge.ui.i18n.i18n"
+                }
+            }
+        },
+        "routing": {
+            "config": {
+                "routerClass": "sap.m.routing.Router",
+                "viewType": "XML",
+                "viewPath": "skillforge.ui.view",
+                "controlId": "app",
+                "controlAggregation": "pages",
+                "transition": "slide"
+            },
+            "routes": [{
+                "pattern": "",
+                "name": "dashboard",
+                "target": "dashboard"
+            }, {
+                "pattern": "employees",
+                "name": "employees",
+                "target": "employees"
+            }, {
+                "pattern": "projects",
+                "name": "projects",
+                "target": "projects"
+            }, {
+                "pattern": "skills",
+                "name": "skills",
+                "target": "skills"
+            }, {
+                "pattern": "allocations",
+                "name": "allocations",
+                "target": "allocations"
+            }],
+            "targets": {
+                "dashboard": {
+                    "viewName": "AllocationDashboard",
+                    "viewLevel": 1
+                },
+                "employees": {
+                    "viewName": "EmployeeList",
+                    "viewLevel": 1
+                },
+                "projects": {
+                    "viewName": "ProjectList",
+                    "viewLevel": 1
+                },
+                "skills": {
+                    "viewName": "SkillMatrix",
+                    "viewLevel": 1
+                },
+                "allocations": {
+                    "viewName": "AllocationDashboard",
+                    "viewLevel": 1
+                }
+            }
+        }
+    },
+    "sap.platform.abap": {
+        "transaction": "ZSKILLFORGE"
+    }
+}

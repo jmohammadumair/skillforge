@@ -1,0 +1,110 @@
+/* Global Styles */
+.sapUiBody {
+    background-color: #f7f7f7;
+}
+
+/* Card Styles */
+.custom-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.custom-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Progress Indicator Enhancement */
+.sapMProgressIndicator {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Chip Styles */
+.sapMChip {
+    background-color: #e0e0e0;
+    border-radius: 16px;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* Table Enhancement */
+.sapUiTable {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.sapUiTableRow:hover {
+    background-color: #f5f5f5;
+    cursor: pointer;
+}
+
+/* KPI Tile Styles */
+.sapMGT {
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.sapMGT:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+/* Animation for loading */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.sapMPageContent {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .sapMGT {
+        margin: 8px;
+    }
+    
+    .sapUiTable {
+        font-size: 12px;
+    }
+    
+    .sapMBar {
+        padding: 0 8px;
+    }
+}
+
+/* Status Colors */
+.status-success {
+    color: #107e3e;
+}
+
+.status-warning {
+    color: #e78c07;
+}
+
+.status-error {
+    color: #e00;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

@@ -1,0 +1,141 @@
+@server = http://localhost:4004/odata/v4/skill
+
+
+########################################
+### MASTER DATA
+########################################
+
+### Employees
+GET {{server}}/Employees
+
+
+### Skills
+GET {{server}}/Skills
+
+
+### EmployeeSkills
+GET {{server}}/EmployeeSkills?$expand=employee,skill
+
+
+### Projects (with priority)
+GET {{server}}/Projects
+
+
+### Project Requirements
+GET {{server}}/ProjectRequirements?$expand=project,skill
+
+
+########################################
+### MATCHING ENGINE
+########################################
+
+### Find Best Employees (priority + weight + exp + allocation)
+GET {{server}}/findBestEmployees(projectID='77777777-7777-7777-7777-777777777777')
+
+
+########################################
+### ALLOCATIONS
+########################################
+
+### Current Allocations
+GET {{server}}/Allocations?$expand=employee,project
+
+
+########################################
+### ALLOCATE EMPLOYEE
+########################################
+
+### Allocate 10% to John
+POST {{server}}/allocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": 10
+}
+
+
+### Allocate again (should UPDATE not duplicate)
+POST {{server}}/allocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": 5
+}
+
+
+### Check Allocations after update
+GET {{server}}/Allocations?$expand=employee,project
+
+
+### Check Employees allocation
+GET {{server}}/Employees
+
+
+########################################
+### DEALLOCATE
+########################################
+
+### Deallocate 5%
+POST {{server}}/deallocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": 5
+}
+
+
+### Check Allocations after deallocate
+GET {{server}}/Allocations?$expand=employee,project
+
+
+### Check Employees after deallocate
+GET {{server}}/Employees
+
+
+########################################
+### VALIDATION TESTS
+########################################
+
+### Over allocation (should fail)
+POST {{server}}/allocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": 90
+}
+
+
+### Invalid percent (should fail)
+POST {{server}}/allocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": -5
+}
+
+
+### Deallocate too much (should fail)
+POST {{server}}/deallocateEmployee
+Content-Type: application/json
+
+{
+  "employeeID": "11111111-1111-1111-1111-111111111111",
+  "projectID": "77777777-7777-7777-7777-777777777777",
+  "percent": 100
+}
+
+### Find best employees (BOUND ACTION)
+POST {{server}}/Projects(ID='77777777-7777-7777-7777-777777777777',IsActiveEntity=true)/skill.findBestEmployees
+Content-Type: application/json
+
+{}

@@ -1,0 +1,32 @@
+{
+  "name": "SkillForge",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cap-js/postgres": "^2",
+    "@sap/cds": "^9",
+    "axios": "^1.13.6",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "cds-plugin-ui5": "^0.13.0"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-employee-ui": "cds watch --open employeeui/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-allocation-ui": "cds watch --open allocationui/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-projects-ui": "cds watch --open projectsui/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-matching-ui": "cds watch --open matchingui/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-skillforge": "cds watch --open skillforge.ui.skillforge/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/employee-ui",
+    "app/employee-ui",
+    "app/allocation-ui",
+    "app/projects-ui"
+  ]
+}

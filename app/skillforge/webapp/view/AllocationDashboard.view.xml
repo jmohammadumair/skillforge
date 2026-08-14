@@ -1,0 +1,198 @@
+<mvc:View 
+    controllerName="skillforge.ui.controller.AllocationDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    xmlns:chart="sap.viz.ui5.controls"
+    core:require="{handler: 'skillforge/ui/controller/AllocationDashboard'}">
+    
+    <Page 
+        title="Resource Allocation Dashboard" 
+        showNavButton="false"
+        enableScrolling="true">
+        
+        <content>
+            <!-- KPI Tiles -->
+            <l:Grid class="sapUiSmallMargin" defaultSpan="L3 M6 S12">
+                <l:content>
+                    <GenericTile class="sapUiSmallMarginBeginEnd" header="Total Employees">
+                        <TileContent unit="employees">
+                            <NumericContent 
+                                value="{/kpis/totalEmployees}"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+                    
+                    <GenericTile class="sapUiSmallMarginBeginEnd" header="Active Projects">
+                        <TileContent>
+                            <NumericContent 
+                                value="{/kpis/activeProjects}"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+                    
+                    <GenericTile class="sapUiSmallMarginBeginEnd" header="Utilization Rate">
+                        <TileContent unit="%">
+                            <NumericContent 
+                                value="{/kpis/utilizationRate}"
+                                valueColor="{/kpis/utilizationColor}"
+                                scale="1"/>
+                        </TileContent>
+                    </GenericTile>
+                    
+                    <GenericTile class="sapUiSmallMarginBeginEnd" header="Available Resources">
+                        <TileContent unit="employees">
+                            <NumericContent 
+                                value="{/kpis/availableResources}"
+                                valueColor="Neutral"/>
+                        </TileContent>
+                    </GenericTile>
+                </l:content>
+            </l:Grid>
+            
+            <!-- Charts Section -->
+            <l:Grid class="sapUiSmallMargin" defaultSpan="L6 M12 S12">
+                <l:content>
+                    <VBox class="sapUiSmallMarginBeginEnd">
+                        <Title text="Allocation by Project" level="H2"/>
+                        <chart:VizFrame 
+                            id="projectChart"
+                            uiConfig="{applicationSet:'fiori'}"
+                            vizType="donut"
+                            width="100%"
+                            height="300px"/>
+                    </VBox>
+                </l:content>
+                
+                <l:content>
+                    <VBox class="sapUiSmallMarginBeginEnd">
+                        <Title text="Employee Utilization" level="H2"/>
+                        <chart:VizFrame 
+                            id="utilizationChart"
+                            uiConfig="{applicationSet:'fiori'}"
+                            vizType="bar"
+                            width="100%"
+                            height="300px"/>
+                    </VBox>
+                </l:content>
+            </l:Grid>
+            
+            <!-- Current Allocations Table -->
+            <VBox class="sapUiLargeMarginBeginEnd">
+                <Title text="Current Allocations" level="H2" class="sapUiSmallMarginBottom"/>
+                
+                <Table 
+                    id="allocationsTable"
+                    growing="true"
+                    growingThreshold="20"
+                    mode="SingleSelectMaster"
+                    selectionChange="onAllocationSelect"
+                    class="sapUiResponsiveMargin">
+                    
+                    <columns>
+                        <Column>
+                            <Text text="Employee"/>
+                        </Column>
+                        <Column>
+                            <Text text="Project"/>
+                        </Column>
+                        <Column>
+                            <Text text="Allocation (%)"/>
+                        </Column>
+                        <Column>
+                            <Text text="Status"/>
+                        </Column>
+                        <Column>
+                            <Text text="Actions"/>
+                        </Column>
+                    </columns>
+                    
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <ObjectIdentifier title="{employeeName}"/>
+                                <Text text="{projectName}"/>
+                                <ProgressIndicator 
+                                    percentValue="{percent}" 
+                                    showValue="true"
+                                    state="{= ${percent} > 90 ? 'Error' : ${percent} > 70 ? 'Warning' : 'Success'}"/>
+                                <Text text="{= ${percent} > 0 ? 'Active' : 'Inactive'}"/>
+                                <HBox>
+                                    <Button 
+                                        icon="sap-icon://edit" 
+                                        press="onEditAllocation"
+                                        tooltip="Edit Allocation"/>
+                                    <Button 
+                                        icon="sap-icon://delete" 
+                                        press="onDeleteAllocation"
+                                        tooltip="Remove Allocation"
+                                        class="sapUiSmallMarginBegin"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+            
+            <!-- Add Allocation Dialog -->
+            <Dialog id="allocationDialog" title="Add/Edit Allocation">
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Employee" required="true"/>
+                        <ComboBox 
+                            id="employeeSelect"
+                            placeholder="Select Employee"
+                            showSecondaryValues="true"
+                            width="100%">
+                            <items>
+                                <core:ListItem 
+                                    key="{ID}" 
+                                    text="{name} (Allocated: {allocation}%)"
+                                    additionalText="{email}"/>
+                            </items>
+                        </ComboBox>
+                        
+                        <Label text="Project" required="true" class="sapUiSmallMarginTop"/>
+                        <ComboBox 
+                            id="projectSelect"
+                            placeholder="Select Project"
+                            width="100%">
+                            <items>
+                                <core:ListItem 
+                                    key="{ID}" 
+                                    text="{name}"
+                                    additionalText="{client}"/>
+                            </items>
+                        </ComboBox>
+                        
+                        <Label text="Allocation Percentage" required="true" class="sapUiSmallMarginTop"/>
+                        <Slider 
+                            id="percentSlider"
+                            min="0"
+                            max="100"
+                            value="50"
+                            showAdvancedTooltip="true"
+                            enableTickmarks="true"
+                            width="100%"/>
+                        <Input 
+                            id="percentInput"
+                            value="{= ${percentSlider>/value} }"
+                            type="Number"
+                            description="%"
+                            valueLiveUpdate="handler.onPercentChange"/>
+                    </VBox>
+                </content>
+                <beginButton>
+                    <Button text="Cancel" press="onCloseDialog"/>
+                </beginButton>
+                <endButton>
+                    <Button 
+                        type="Emphasized" 
+                        text="Save" 
+                        press="onSaveAllocation"/>
+                </endButton>
+            </Dialog>
+        </content>
+    </Page>
+</mvc:View>

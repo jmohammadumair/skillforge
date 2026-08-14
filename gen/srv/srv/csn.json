@@ -1,0 +1,393 @@
+{
+  "namespace": "skillforge",
+  "definitions": {
+    "skillforge.Employees": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "email": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "experience": {
+          "type": "cds.Integer"
+        },
+        "allocation": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "skillforge.Skills": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        }
+      }
+    },
+    "skillforge.EmployeeSkills": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "employee": {
+          "type": "cds.Association",
+          "target": "skillforge.Employees",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "skill": {
+          "type": "cds.Association",
+          "target": "skillforge.Skills",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "proficiency": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "skillforge.Projects": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "client": {
+          "type": "cds.String",
+          "length": 150
+        }
+      }
+    },
+    "skillforge.ProjectRequirements": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "project": {
+          "type": "cds.Association",
+          "target": "skillforge.Projects",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "skill": {
+          "type": "cds.Association",
+          "target": "skillforge.Skills",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "requiredLevel": {
+          "type": "cds.Integer"
+        },
+        "weight": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "skillforge.Allocations": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "employee": {
+          "type": "cds.Association",
+          "target": "skillforge.Employees",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "project": {
+          "type": "cds.Association",
+          "target": "skillforge.Projects",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "percent": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "SkillService": {
+      "@source": "srv/service.cds",
+      "kind": "service"
+    },
+    "SkillService.Employees": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "skillforge.Employees"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "email": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "experience": {
+          "type": "cds.Integer"
+        },
+        "allocation": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "SkillService.Skills": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "skillforge.Skills"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        }
+      }
+    },
+    "SkillService.EmployeeSkills": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "skillforge.EmployeeSkills"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "employee": {
+          "type": "cds.Association",
+          "target": "SkillService.Employees",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "skill": {
+          "type": "cds.Association",
+          "target": "SkillService.Skills",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "proficiency": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "SkillService.Projects": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "skillforge.Projects"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "client": {
+          "type": "cds.String",
+          "length": 150
+        }
+      }
+    },
+    "SkillService.ProjectRequirements": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "skillforge.ProjectRequirements"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "project": {
+          "type": "cds.Association",
+          "target": "SkillService.Projects",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "skill": {
+          "type": "cds.Association",
+          "target": "SkillService.Skills",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "requiredLevel": {
+          "type": "cds.Integer"
+        },
+        "weight": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "SkillService.findBestEmployees": {
+      "kind": "function",
+      "params": {
+        "projectID": {
+          "type": "cds.UUID"
+        }
+      },
+      "returns": {
+        "items": {
+          "type": "SkillService.Employees"
+        }
+      }
+    },
+    "cds.outbox.Messages": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "timestamp": {
+          "type": "cds.Timestamp"
+        },
+        "target": {
+          "type": "cds.String"
+        },
+        "msg": {
+          "type": "cds.LargeString"
+        },
+        "attempts": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "partition": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "lastError": {
+          "type": "cds.LargeString"
+        },
+        "lastAttemptTimestamp": {
+          "type": "cds.Timestamp"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 23
+        },
+        "task": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "appid": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v6.8.0",
+    "compilerCsnFlavor": "inferred",
+    "flavor": "inferred"
+  },
+  "$version": "2.0"
+}

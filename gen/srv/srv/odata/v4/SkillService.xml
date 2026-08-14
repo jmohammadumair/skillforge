@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="SkillService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Employees" EntityType="SkillService.Employees"/>
+        <EntitySet Name="Skills" EntityType="SkillService.Skills"/>
+        <EntitySet Name="EmployeeSkills" EntityType="SkillService.EmployeeSkills">
+          <NavigationPropertyBinding Path="employee" Target="Employees"/>
+          <NavigationPropertyBinding Path="skill" Target="Skills"/>
+        </EntitySet>
+        <EntitySet Name="Projects" EntityType="SkillService.Projects"/>
+        <EntitySet Name="ProjectRequirements" EntityType="SkillService.ProjectRequirements">
+          <NavigationPropertyBinding Path="project" Target="Projects"/>
+          <NavigationPropertyBinding Path="skill" Target="Skills"/>
+        </EntitySet>
+        <FunctionImport Name="findBestEmployees" Function="SkillService.findBestEmployees" EntitySet="Employees"/>
+      </EntityContainer>
+      <EntityType Name="Employees">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="email" Type="Edm.String" MaxLength="100"/>
+        <Property Name="experience" Type="Edm.Int32"/>
+        <Property Name="allocation" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="Skills">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="100"/>
+      </EntityType>
+      <EntityType Name="EmployeeSkills">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="employee" Type="SkillService.Employees">
+          <ReferentialConstraint Property="employee_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="employee_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="skill" Type="SkillService.Skills">
+          <ReferentialConstraint Property="skill_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="skill_ID" Type="Edm.Guid"/>
+        <Property Name="proficiency" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="Projects">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="client" Type="Edm.String" MaxLength="150"/>
+      </EntityType>
+      <EntityType Name="ProjectRequirements">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="project" Type="SkillService.Projects">
+          <ReferentialConstraint Property="project_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="project_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="skill" Type="SkillService.Skills">
+          <ReferentialConstraint Property="skill_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="skill_ID" Type="Edm.Guid"/>
+        <Property Name="requiredLevel" Type="Edm.Int32"/>
+        <Property Name="weight" Type="Edm.Int32"/>
+      </EntityType>
+      <Function Name="findBestEmployees" IsBound="false" IsComposable="false">
+        <Parameter Name="projectID" Type="Edm.Guid"/>
+        <ReturnType Type="Collection(SkillService.Employees)"/>
+      </Function>
+      <Annotations Target="SkillService.Employees/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="SkillService.Skills/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="SkillService.EmployeeSkills/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="SkillService.Projects/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="SkillService.ProjectRequirements/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="SkillService.findBestEmployees(Edm.Guid)/projectID">
+        <Annotation Term="Core.OptionalParameter">
+          <Record Type="Core.OptionalParameterType"/>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
