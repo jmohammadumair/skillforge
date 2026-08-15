@@ -1,14 +1,20 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
-    "sap/ui/core/Fragment",
     "sap/m/MessageBox",
-    "sap/m/MessageToast"
-], function(Controller, JSONModel, Fragment, MessageBox, MessageToast) {
+    "sap/m/MessageToast",
+    "skillforge/ui/model/api"
+], function (Controller, JSONModel, MessageBox, MessageToast, api) {
     "use strict";
-    
+
+    function valueColor(iPercent) {
+        if (iPercent > 90) { return "Error"; }
+        if (iPercent > 70) { return "Critical"; }
+        return "Good";
+    }
+
     return Controller.extend("skillforge.ui.controller.AllocationDashboard", {
-        onInit: function() {
+        onInit: function () {
             var oViewModel = new JSONModel({
                 kpis: {
                     totalEmployees: 0,
@@ -17,165 +23,183 @@ sap.ui.define([
                     availableResources: 0,
                     utilizationColor: "Good"
                 },
+                chartData: { byProject: [], byEmployee: [] },
                 allocations: [],
+                employees: [],
                 projects: [],
-                employees: []
+                dialog: {}
             });
-            this.getView().setModel(oViewModel, "dashboard");
-            
-            // Load data from OData service
+            this.getView().setModel(oViewModel, "view");
             this.loadDashboardData();
         },
-        
-        loadDashboardData: function() {
-            var that = this;
-            
-            // In production, use OData service
-            // For demo, using mock data
-            setTimeout(function() {
-                var oData = {
+
+        onRefresh: function () {
+            this.loadDashboardData();
+        },
+
+        loadDashboardData: function () {
+            var oView = this.getView();
+            oView.setBusy(true);
+
+            return Promise.all([
+                api.get("Employees"),
+                api.get("Projects"),
+                api.get("Allocations?$expand=employee,project")
+            ]).then(function (aResults) {
+                var aEmployees = aResults[0];
+                var aProjects = aResults[1];
+                var aAllocations = aResults[2];
+
+                var aActiveProjectIds = aAllocations
+                    .filter(function (a) { return a.percent > 0; })
+                    .map(function (a) { return a.project_ID; });
+                var iActiveProjects = new Set(aActiveProjectIds).size;
+
+                var iTotalAllocation = aEmployees.reduce(function (n, e) { return n + (e.allocation || 0); }, 0);
+                var fUtilization = aEmployees.length ? Math.round((iTotalAllocation / aEmployees.length) * 10) / 10 : 0;
+
+                var byProject = aProjects.map(function (p) {
+                    var iSum = aAllocations
+                        .filter(function (a) { return a.project_ID === p.ID; })
+                        .reduce(function (n, a) { return n + a.percent; }, 0);
+                    return { title: p.name, value: iSum, color: valueColor(iSum), displayValue: iSum + "%" };
+                });
+
+                var byEmployee = aEmployees.map(function (e) {
+                    return { title: e.name, value: e.allocation || 0, color: valueColor(e.allocation || 0), displayValue: (e.allocation || 0) + "%" };
+                });
+
+                var aAllocationRows = aAllocations.map(function (a) {
+                    return {
+                        ID: a.ID,
+                        employeeID: a.employee_ID,
+                        employeeName: a.employee ? a.employee.name : "",
+                        projectID: a.project_ID,
+                        projectName: a.project ? a.project.name : "",
+                        percent: a.percent
+                    };
+                });
+
+                this.getView().getModel("view").setData({
                     kpis: {
-                        totalEmployees: 45,
-                        activeProjects: 12,
-                        utilizationRate: 78.5,
-                        availableResources: 8,
-                        utilizationColor: "Good"
+                        totalEmployees: aEmployees.length,
+                        activeProjects: iActiveProjects,
+                        utilizationRate: fUtilization,
+                        availableResources: aEmployees.filter(function (e) { return (e.allocation || 0) < 100; }).length,
+                        utilizationColor: valueColor(fUtilization)
                     },
-                    allocations: [
-                        { employeeName: "John Doe", projectName: "E-Commerce Platform", percent: 75 },
-                        { employeeName: "Jane Smith", projectName: "Mobile App", percent: 100 },
-                        { employeeName: "Bob Johnson", projectName: "Cloud Migration", percent: 50 },
-                        { employeeName: "Alice Brown", projectName: "E-Commerce Platform", percent: 100 },
-                        { employeeName: "Charlie Wilson", projectName: "Data Analytics", percent: 30 }
-                    ],
-                    projects: [
-                        { ID: "1", name: "E-Commerce Platform", client: "Tech Corp" },
-                        { ID: "2", name: "Mobile App", client: "StartUp Inc" },
-                        { ID: "3", name: "Cloud Migration", client: "Enterprise Ltd" }
-                    ],
-                    employees: [
-                        { ID: "1", name: "John Doe", email: "john@example.com", allocation: 75 },
-                        { ID: "2", name: "Jane Smith", email: "jane@example.com", allocation: 100 },
-                        { ID: "3", name: "Bob Johnson", email: "bob@example.com", allocation: 50 }
-                    ]
-                };
-                
-                that.getView().getModel("dashboard").setData(oData);
-                that.renderCharts(oData);
-            }, 500);
-        },
-        
-        renderCharts: function(data) {
-            // Project allocation chart data
-            var projectData = [];
-            var projectMap = {};
-            
-            data.allocations.forEach(function(alloc) {
-                if (!projectMap[alloc.projectName]) {
-                    projectMap[alloc.projectName] = 0;
-                }
-                projectMap[alloc.projectName] += alloc.percent;
+                    chartData: { byProject: byProject, byEmployee: byEmployee },
+                    allocations: aAllocationRows,
+                    employees: aEmployees,
+                    projects: aProjects,
+                    dialog: {}
+                });
+            }.bind(this)).catch(function (oError) {
+                MessageBox.error("Could not load dashboard data: " + oError.message);
+            }).finally(function () {
+                oView.setBusy(false);
             });
-            
-            for (var project in projectMap) {
-                projectData.push({
-                    name: project,
-                    allocation: projectMap[project]
-                });
-            }
-            
-            var oProjectChart = this.getView().byId("projectChart");
-            if (oProjectChart) {
-                var oProjectDataset = new sap.viz.ui5.data.FlattenedDataset({
-                    dimensions: [{ name: "name", value: "{name}" }],
-                    measures: [{ name: "allocation", value: "{allocation}" }],
-                    data: { path: "/" }
-                });
-                
-                var oProjectModel = new JSONModel(projectData);
-                oProjectChart.setModel(oProjectModel);
-                oProjectChart.setDataset(oProjectDataset);
-            }
-            
-            // Utilization chart
-            var utilizationData = data.allocations.map(function(alloc) {
-                return {
-                    employee: alloc.employeeName,
-                    utilization: alloc.percent
-                };
+        },
+
+        onNavEmployees: function () {
+            this.getOwnerComponent().getRouter().navTo("employees");
+        },
+
+        onNavProjects: function () {
+            this.getOwnerComponent().getRouter().navTo("projects");
+        },
+
+        onAddAllocation: function () {
+            this.getView().getModel("view").setProperty("/dialog", {
+                mode: "add",
+                title: "Add Allocation",
+                employeeID: null,
+                projectID: null,
+                percent: 10,
+                confirmText: "Allocate"
             });
-            
-            var oUtilChart = this.getView().byId("utilizationChart");
-            if (oUtilChart) {
-                var oUtilDataset = new sap.viz.ui5.data.FlattenedDataset({
-                    dimensions: [{ name: "employee", value: "{employee}" }],
-                    measures: [{ name: "utilization", value: "{utilization}" }],
-                    data: { path: "/" }
-                });
-                
-                var oUtilModel = new JSONModel(utilizationData);
-                oUtilChart.setModel(oUtilModel);
-                oUtilChart.setDataset(oUtilDataset);
-            }
+            this.byId("allocationDialog").open();
         },
-        
-        onEditAllocation: function(oEvent) {
-            var oItem = oEvent.getSource().getParent().getParent().getBindingContext();
-            if (!this._oAllocationDialog) {
-                this._oAllocationDialog = sap.ui.xmlfragment(
-                    "skillforge.ui.view.AllocationDialog",
-                    this
-                );
-                this.getView().addDependent(this._oAllocationDialog);
-            }
-            
-            // Populate dialog with data
-            this._oAllocationDialog.open();
+
+        onEditAllocation: function (oEvent) {
+            var oRow = oEvent.getSource().getBindingContext("view").getObject();
+            this.getView().getModel("view").setProperty("/dialog", {
+                mode: "edit",
+                title: "Adjust Allocation",
+                allocationID: oRow.ID,
+                employeeID: oRow.employeeID,
+                employeeName: oRow.employeeName,
+                projectID: oRow.projectID,
+                projectName: oRow.projectName,
+                percent: 10,
+                direction: "add",
+                confirmText: "Apply"
+            });
+            this.byId("allocationDialog").open();
         },
-        
-        onDeleteAllocation: function(oEvent) {
-            MessageBox.confirm("Are you sure you want to remove this allocation?", {
-                title: "Confirm Deletion",
-                onClose: function(sAction) {
-                    if (sAction === "OK") {
-                        MessageToast.show("Allocation removed successfully");
-                        // Call CAP service action here
-                    }
+
+        onDeleteAllocation: function (oEvent) {
+            var oRow = oEvent.getSource().getBindingContext("view").getObject();
+            var that = this;
+
+            MessageBox.confirm("Remove " + oRow.employeeName + "'s allocation to " + oRow.projectName + "?", {
+                title: "Confirm Removal",
+                onClose: function (sAction) {
+                    if (sAction !== MessageBox.Action.OK) { return; }
+                    api.callAction("deallocateEmployee", {
+                        employeeID: oRow.employeeID,
+                        projectID: oRow.projectID,
+                        percent: oRow.percent
+                    }).then(function () {
+                        MessageToast.show("Allocation removed");
+                        that.loadDashboardData();
+                    }).catch(function (oError) {
+                        MessageBox.error(oError.message);
+                    });
                 }
             });
         },
-        
-        onSaveAllocation: function() {
-            // Call allocateEmployee action
-            var oData = {
-                employeeID: this.byId("employeeSelect").getSelectedKey(),
-                projectID: this.byId("projectSelect").getSelectedKey(),
-                percent: parseInt(this.byId("percentSlider").getValue())
-            };
-            
-            // Example of calling CAP action
-            /*
-            this.getOwnerComponent().getModel().callFunction("/allocateEmployee", {
-                method: "POST",
-                urlParameters: oData,
-                success: function() {
-                    MessageToast.show("Allocation saved successfully");
-                    this.loadDashboardData();
-                }.bind(this),
-                error: function(oError) {
-                    MessageBox.error("Error saving allocation: " + oError.message);
-                }
-            });
-            */
-            
-            MessageToast.show("Allocation saved (demo mode)");
-            this.onCloseDialog();
-        },
-        
-        onCloseDialog: function() {
-            if (this._oAllocationDialog) {
-                this._oAllocationDialog.close();
+
+        onSaveAllocation: function () {
+            var oDialog = this.getView().getModel("view").getProperty("/dialog");
+            var that = this;
+
+            if (!oDialog.percent || oDialog.percent < 1) {
+                MessageBox.warning("Enter a percentage between 1 and 100.");
+                return;
             }
+
+            var pAction;
+            if (oDialog.mode === "add") {
+                if (!oDialog.employeeID || !oDialog.projectID) {
+                    MessageBox.warning("Select both an employee and a project.");
+                    return;
+                }
+                pAction = api.callAction("allocateEmployee", {
+                    employeeID: oDialog.employeeID,
+                    projectID: oDialog.projectID,
+                    percent: oDialog.percent
+                });
+            } else {
+                var sAction = oDialog.direction === "remove" ? "deallocateEmployee" : "allocateEmployee";
+                pAction = api.callAction(sAction, {
+                    employeeID: oDialog.employeeID,
+                    projectID: oDialog.projectID,
+                    percent: oDialog.percent
+                });
+            }
+
+            pAction.then(function () {
+                MessageToast.show("Allocation saved");
+                that.onCloseDialog();
+                that.loadDashboardData();
+            }).catch(function (oError) {
+                MessageBox.error(oError.message);
+            });
+        },
+
+        onCloseDialog: function () {
+            this.byId("allocationDialog").close();
         }
     });
 });

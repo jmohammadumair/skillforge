@@ -93,8 +93,11 @@ module.exports = cds.service.impl(async function () {
 
       if (emp) {
         result.push({
+          employeeID: emp.ID,
           employee: emp.name,
-          score: r.score,
+          score: Math.round(r.score * 10) / 10,
+          experience: emp.experience || 0,
+          availability: 100 - (emp.allocation || 0),
         });
       }
     }
@@ -133,6 +136,10 @@ module.exports = cds.service.impl(async function () {
 
     let newAllocation = currentAllocation + percent;
 
+    if (newAllocation > 100) {
+      req.error(400, "Allocation exceeds 100");
+    }
+
     if (existing) {
       // update existing allocation
       const newPercent = existing.percent + percent;
@@ -148,10 +155,6 @@ module.exports = cds.service.impl(async function () {
         project_ID: projectID,
         percent: percent,
       });
-    }
-
-    if (newAllocation > 100) {
-      req.error(400, "Allocation exceeds 100");
     }
 
     await UPDATE(Employees)

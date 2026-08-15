@@ -1,54 +1,54 @@
-<mvc:View 
+<mvc:View
     controllerName="skillforge.ui.controller.App"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
-    xmlns:f="sap.f"
-    xmlns:tnt="sap.tnt">
-    
-    <App id="app">
-        <f:FlexibleColumnLayout 
-            id="fcl"
-            stateChange="onStateChange"
-            backgroundDesign="Transparent">
-            
-            <!-- Side Navigation -->
-            <tnt:SideNavigation 
-                expanded="{device>/isPhone ? false : true}"
-                itemSelect="onNavSelect">
+    xmlns:tnt="sap.tnt"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <tnt:ToolPage id="toolPage" class="sfToolPage">
+        <tnt:header>
+            <tnt:ToolHeader>
+                <Button
+                    icon="sap-icon://menu2"
+                    type="Transparent"
+                    press="onToggleSideNav"
+                    tooltip="Toggle navigation"/>
+                <core:Icon src="sap-icon://org-chart" class="sfBrandIcon sapUiTinyMarginBegin"/>
+                <Title text="SkillForge" level="H3" titleStyle="H5" class="sfBrandTitle sapUiTinyMarginBegin"/>
+                <ToolbarSpacer/>
+                <Button
+                    id="themeToggleBtn"
+                    icon="sap-icon://palette"
+                    type="Transparent"
+                    press="onToggleTheme"
+                    tooltip="Switch light / dark theme"/>
+                <Avatar
+                    initials="MG"
+                    displaySize="XS"
+                    backgroundColor="Accent6"
+                    class="sapUiTinyMarginBegin"/>
+            </tnt:ToolHeader>
+        </tnt:header>
+
+        <tnt:sideContent>
+            <tnt:SideNavigation id="sideNav" itemSelect="onNavSelect">
                 <tnt:NavigationList>
-                    <tnt:NavigationItem 
-                        key="dashboard" 
-                        text="Dashboard" 
-                        icon="sap-icon://dashboard" 
-                        expanded="true"/>
-                    <tnt:NavigationItem 
-                        key="employees" 
-                        text="Employees" 
-                        icon="sap-icon://employee"/>
-                    <tnt:NavigationItem 
-                        key="projects" 
-                        text="Projects" 
-                        icon="sap-icon://projector"/>
-                    <tnt:NavigationItem 
-                        key="skills" 
-                        text="Skill Matrix" 
-                        icon="sap-icon://education"/>
-                    <tnt:NavigationItem 
-                        key="allocations" 
-                        text="Allocations" 
-                        icon="sap-icon://pie-chart"/>
+                    <tnt:NavigationListItem key="dashboard" text="Dashboard" icon="sap-icon://home"/>
+                    <tnt:NavigationListItem key="employees" text="Employees" icon="sap-icon://employee"/>
+                    <tnt:NavigationListItem key="projects" text="Projects" icon="sap-icon://project-definition-triangle-2"/>
+                    <tnt:NavigationListItem key="skills" text="Skill Matrix" icon="sap-icon://education"/>
                 </tnt:NavigationList>
-                
-                <tnt:SideNavigationFooter>
-                    <tnt:NavigationItem 
-                        text="Settings" 
-                        icon="sap-icon://settings"/>
-                </tnt:SideNavigationFooter>
+                <tnt:fixedItem>
+                    <tnt:NavigationList>
+                        <tnt:NavigationListItem key="settings" text="Settings" icon="sap-icon://action-settings"/>
+                    </tnt:NavigationList>
+                </tnt:fixedItem>
             </tnt:SideNavigation>
-            
-            <!-- Main Content Area -->
-            <mvc:XMLView viewName="skillforge.ui.view.AllocationDashboard" />
-            
-        </f:FlexibleColumnLayout>
-    </App>
+        </tnt:sideContent>
+
+        <tnt:mainContents>
+            <NavContainer id="app"/>
+        </tnt:mainContents>
+    </tnt:ToolPage>
 </mvc:View>

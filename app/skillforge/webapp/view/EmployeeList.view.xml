@@ -1,149 +1,132 @@
-<mvc:View 
+<mvc:View
     controllerName="skillforge.ui.controller.EmployeeList"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:table="sap.ui.table"
-    xmlns:l="sap.ui.layout">
-    
-    <Page 
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    core:require="{formatter: 'skillforge/ui/model/formatter'}">
+
+    <Page
         title="Employee Management"
         showNavButton="false"
-        enableScrolling="true">
-        
+        enableScrolling="true"
+        class="sfPage">
+
         <subHeader>
             <Toolbar>
-                <SearchField 
-                    width="300px"
-                    placeholder="Search employees..."
-                    search="onSearch"/>
+                <SearchField width="18rem" placeholder="Search by name or email…" liveChange="onSearch"/>
                 <ToolbarSpacer/>
-                <Button 
-                    icon="sap-icon://add" 
-                    text="Add Employee" 
-                    type="Emphasized"
-                    press="onAddEmployee"/>
-                <Button 
-                    icon="sap-icon://excel-attachment" 
-                    text="Export" 
-                    press="onExport"/>
+                <Button icon="sap-icon://add" text="Add Employee" type="Emphasized" press="onAddEmployee"/>
+                <Button icon="sap-icon://excel-attachment" text="Export" press="onExport"/>
             </Toolbar>
         </subHeader>
-        
+
         <content>
-            <table:Table 
-                id="employeesTable"
-                rows="{/employees}"
-                visibleRowCount="15"
-                selectionMode="Single"
-                rowSelectionChange="onEmployeeSelect"
-                class="sapUiResponsiveMargin">
-                
-                <table:columns>
-                    <table:Column width="2rem">
-                        <Label text="ID"/>
-                        <table:template>
-                            <Text text="{ID}"/>
-                        </table:template>
-                    </table:Column>
-                    
-                    <table:Column>
-                        <Label text="Name"/>
-                        <table:template>
-                            <ObjectIdentifier 
-                                title="{name}"
-                                text="{email}"/>
-                        </table:template>
-                    </table:Column>
-                    
-                    <table:Column>
-                        <Label text="Experience"/>
-                        <table:template>
-                            <Text text="{experience} years"/>
-                        </table:template>
-                    </table:Column>
-                    
-                    <table:Column>
-                        <Label text="Current Allocation"/>
-                        <table:template>
-                            <ProgressIndicator 
-                                percentValue="{allocation}"
-                                showValue="true"
-                                state="{= ${allocation} > 90 ? 'Error' : ${allocation} > 70 ? 'Warning' : 'Success'}"/>
-                        </table:template>
-                    </table:Column>
-                    
-                    <table:Column>
-                        <Label text="Skills"/>
-                        <table:template>
-                            <HBox wrap="true">
-                                <template repeat="{skills}">
-                                    <Chip 
-                                        text="{name}" 
-                                        class="sapUiTinyMarginEnd"/>
-                                </template>
-                            </HBox>
-                        </table:template>
-                    </table:Column>
-                    
-                    <table:Column width="8rem">
-                        <Label text="Actions"/>
-                        <table:template>
-                            <HBox>
-                                <Button 
-                                    icon="sap-icon://edit" 
-                                    press="onEditEmployee"
-                                    tooltip="Edit"/>
-                                <Button 
-                                    icon="sap-icon://delete" 
-                                    press="onDeleteEmployee"
-                                    tooltip="Delete"
-                                    class="sapUiTinyMarginBegin"/>
-                            </HBox>
-                        </table:template>
-                    </table:Column>
-                </table:columns>
-            </table:Table>
-        </content>
-        
-        <!-- Employee Dialog -->
-        <Dialog id="employeeDialog" title="Employee Details">
-            <content>
-                <VBox class="sapUiSmallMargin">
-                    <Label text="Name" required="true"/>
-                    <Input id="empName" width="100%"/>
-                    
-                    <Label text="Email" required="true" class="sapUiSmallMarginTop"/>
-                    <Input id="empEmail" type="Email" width="100%"/>
-                    
-                    <Label text="Experience (years)" class="sapUiSmallMarginTop"/>
-                    <StepInput 
-                        id="empExperience"
-                        min="0"
-                        max="50"
-                        value="0"
-                        width="100%"/>
-                    
-                    <Label text="Skills" class="sapUiSmallMarginTop"/>
-                    <MultiComboBox 
-                        id="empSkills"
-                        placeholder="Select skills"
-                        width="100%">
-                        <items>
-                            <core:Item key="1" text="JavaScript"/>
-                            <core:Item key="2" text="Java"/>
-                            <core:Item key="3" text="Python"/>
-                            <core:Item key="4" text="SAP"/>
-                            <core:Item key="5" text="React"/>
-                        </items>
-                    </MultiComboBox>
+            <VBox class="sfPageContent">
+                <VBox class="sfCard">
+                    <table:Table
+                        id="employeesTable"
+                        rows="{view>/filteredEmployees}"
+                        visibleRowCount="8"
+                        selectionMode="None"
+                        noData="No employees match your search."
+                        class="sapUiResponsiveMargin">
+
+                        <table:columns>
+                            <table:Column width="14rem">
+                                <Label text="Employee"/>
+                                <table:template>
+                                    <ObjectIdentifier title="{view>name}" text="{view>email}"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="8rem" hAlign="Center">
+                                <Label text="Experience"/>
+                                <table:template>
+                                    <Text text="{view>experience} yrs" textAlign="Center"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="12rem">
+                                <Label text="Current Allocation"/>
+                                <table:template>
+                                    <ProgressIndicator
+                                        percentValue="{view>allocation}"
+                                        displayValue="{view>allocation}%"
+                                        showValue="true"
+                                        state="{path: 'view>allocation', formatter: 'formatter.allocationState'}"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="20rem">
+                                <Label text="Skills"/>
+                                <table:template>
+                                    <HBox wrap="Wrap" items="{path: 'view>skills', templateShareable: false}">
+                                        <Text text="{view>skill/name} · L{view>proficiency}" class="sfChip"/>
+                                    </HBox>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="7rem" hAlign="End">
+                                <Label text="Actions"/>
+                                <table:template>
+                                    <HBox justifyContent="End">
+                                        <Button icon="sap-icon://edit" press="onEditEmployee" type="Transparent" tooltip="Edit"/>
+                                        <Button icon="sap-icon://delete" press="onDeleteEmployee" type="Transparent" tooltip="Delete" class="sapUiTinyMarginBegin"/>
+                                    </HBox>
+                                </table:template>
+                            </table:Column>
+                        </table:columns>
+                    </table:Table>
                 </VBox>
-            </content>
-            <beginButton>
-                <Button text="Cancel" press="onCloseEmployeeDialog"/>
-            </beginButton>
-            <endButton>
-                <Button type="Emphasized" text="Save" press="onSaveEmployee"/>
-            </endButton>
-        </Dialog>
+            </VBox>
+        </content>
+
+        <dependents>
+            <Dialog id="employeeDialog" title="{view>/dialog/title}" contentWidth="30rem">
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Name" required="true"/>
+                        <Input value="{view>/dialog/name}" width="100%"/>
+
+                        <Label text="Email" required="true" class="sapUiSmallMarginTop"/>
+                        <Input value="{view>/dialog/email}" type="Email" width="100%"/>
+
+                        <Label text="Experience (years)" class="sapUiSmallMarginTop"/>
+                        <StepInput value="{view>/dialog/experience}" min="0" max="50" width="100%"/>
+
+                        <Label text="Skills" class="sapUiSmallMarginTop"/>
+                        <MultiComboBox
+                            id="empSkillsBox"
+                            items="{view>/allSkills}"
+                            selectedKeys="{view>/dialog/skillIDs}"
+                            selectionChange="onSkillsSelectionChange"
+                            placeholder="Select skills"
+                            width="100%">
+                            <core:Item key="{view>ID}" text="{view>name}"/>
+                        </MultiComboBox>
+
+                        <VBox visible="{= ${view>/dialog/skillProficiencies}.length > 0 }" class="sapUiSmallMarginTop">
+                            <Label text="Proficiency (1–5)"/>
+                            <List items="{view>/dialog/skillProficiencies}" class="sapUiTinyMarginTop">
+                                <CustomListItem>
+                                    <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="sapUiTinyMargin">
+                                        <Text text="{view>skillName}"/>
+                                        <StepInput value="{view>proficiency}" min="1" max="5" width="7rem"/>
+                                    </HBox>
+                                </CustomListItem>
+                            </List>
+                        </VBox>
+                    </VBox>
+                </content>
+                <beginButton>
+                    <Button text="Cancel" press="onCloseEmployeeDialog"/>
+                </beginButton>
+                <endButton>
+                    <Button type="Emphasized" text="Save" press="onSaveEmployee"/>
+                </endButton>
+            </Dialog>
+        </dependents>
     </Page>
 </mvc:View>

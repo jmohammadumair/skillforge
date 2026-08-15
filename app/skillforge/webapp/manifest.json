@@ -8,6 +8,15 @@
         "description": "{{appDescription}}",
         "applicationVersion": {
             "version": "1.0.0"
+        },
+        "dataSources": {
+            "mainService": {
+                "uri": "/odata/v4/skill/",
+                "type": "OData",
+                "settings": {
+                    "odataVersion": "4.0"
+                }
+            }
         }
     },
     "sap.ui": {
@@ -25,20 +34,35 @@
             "id": "app"
         },
         "dependencies": {
-            "minUI5Version": "1.120.0",
+            "minUI5Version": "1.146.0",
             "libs": {
                 "sap.m": {},
                 "sap.ui.comp": {},
                 "sap.f": {},
                 "sap.tnt": {},
-                "sap.ui.table": {}
+                "sap.ui.table": {},
+                "sap.suite.ui.microchart": {}
             }
+        },
+        "resources": {
+            "css": [{
+                "uri": "css/style.css"
+            }]
         },
         "models": {
             "i18n": {
                 "type": "sap.ui.model.resource.ResourceModel",
                 "settings": {
                     "bundleName": "skillforge.ui.i18n.i18n"
+                }
+            },
+            "": {
+                "dataSource": "mainService",
+                "preload": true,
+                "settings": {
+                    "operationMode": "Server",
+                    "autoExpandSelect": true,
+                    "earlyRequests": false
                 }
             }
         },
@@ -67,10 +91,6 @@
                 "pattern": "skills",
                 "name": "skills",
                 "target": "skills"
-            }, {
-                "pattern": "allocations",
-                "name": "allocations",
-                "target": "allocations"
             }],
             "targets": {
                 "dashboard": {
@@ -87,10 +107,6 @@
                 },
                 "skills": {
                     "viewName": "SkillMatrix",
-                    "viewLevel": 1
-                },
-                "allocations": {
-                    "viewName": "AllocationDashboard",
                     "viewLevel": 1
                 }
             }

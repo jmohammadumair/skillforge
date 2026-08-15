@@ -1,0 +1,67 @@
+<mvc:View
+    controllerName="skillforge.ui.controller.SkillMatrix"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core">
+
+    <Page
+        title="Skill Matrix"
+        showNavButton="false"
+        enableScrolling="true"
+        class="sfPage">
+
+        <headerContent>
+            <Button icon="sap-icon://add" text="Add Skill" type="Emphasized" press="onAddSkill"/>
+        </headerContent>
+
+        <content>
+            <VBox class="sfPageContent">
+                <HBox class="sapUiSmallMarginBottom" alignItems="Center">
+                    <Label text="Proficiency:" class="sapUiTinyMarginEnd"/>
+                    <ObjectStatus text="Strong (4–5)" state="Success" class="sapUiSmallMarginEnd"/>
+                    <ObjectStatus text="Moderate (3)" state="Warning" class="sapUiSmallMarginEnd"/>
+                    <ObjectStatus text="Basic (1–2)" state="Error" class="sapUiSmallMarginEnd"/>
+                    <ObjectStatus text="No skill" state="None"/>
+                </HBox>
+
+                <VBox class="sfCard">
+                    <table:Table
+                        id="matrixTable"
+                        rows="{view>/matrixRows}"
+                        visibleRowCount="8"
+                        selectionMode="None"
+                        noData="No employees or skills to display yet."
+                        class="sapUiResponsiveMargin">
+                        <table:columns>
+                            <table:Column width="12rem" sortProperty="employeeName">
+                                <Label text="Employee"/>
+                                <table:template>
+                                    <ObjectIdentifier title="{view>employeeName}"/>
+                                </table:template>
+                            </table:Column>
+                        </table:columns>
+                    </table:Table>
+                </VBox>
+            </VBox>
+        </content>
+
+        <dependents>
+            <Dialog id="skillDialog" title="Add Skill" contentWidth="24rem">
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Skill Name" required="true"/>
+                        <Input id="newSkillName" width="100%" placeholder="e.g. Kubernetes"/>
+                    </VBox>
+                </content>
+                <beginButton>
+                    <Button text="Cancel" press="onCloseSkillDialog"/>
+                </beginButton>
+                <endButton>
+                    <Button type="Emphasized" text="Add" press="onSaveSkill"/>
+                </endButton>
+            </Dialog>
+        </dependents>
+    </Page>
+</mvc:View>

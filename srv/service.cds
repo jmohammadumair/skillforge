@@ -1,8 +1,11 @@
 using {skillforge as db} from '../db/schema';
 
 type MatchResult {
-  employee : String;
-  score    : Integer;
+  employeeID   : UUID;
+  employee     : String;
+  score        : Decimal(6,1);
+  experience   : Integer;
+  availability : Integer;
 }
 
 service skill {

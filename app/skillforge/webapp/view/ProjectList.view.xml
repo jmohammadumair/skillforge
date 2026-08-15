@@ -1,0 +1,184 @@
+<mvc:View
+    controllerName="skillforge.ui.controller.ProjectList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    core:require="{formatter: 'skillforge/ui/model/formatter'}">
+
+    <Page
+        title="Projects &amp; Smart Matching"
+        showNavButton="false"
+        enableScrolling="true"
+        class="sfPage">
+
+        <headerContent>
+            <Button icon="sap-icon://add" text="Add Project" type="Emphasized" press="onAddProject"/>
+        </headerContent>
+
+        <content>
+            <HBox class="sfPageContent" height="100%">
+
+                <!-- Project list -->
+                <VBox width="22rem" class="sapUiTinyMarginEnd">
+                    <List
+                        items="{view>/projects}"
+                        noDataText="No projects yet.">
+                        <CustomListItem
+                            type="Active"
+                            press="onProjectPress"
+                            class="sfCard sapUiTinyMarginBottom {= ${view>ID} === ${view>/selectedProjectID} ? 'sfCard--selected' : '' }">
+                            <VBox class="sapUiSmallMargin">
+                                <HBox justifyContent="SpaceBetween" alignItems="Center">
+                                    <Title text="{view>name}" level="H4" titleStyle="H5"/>
+                                    <ObjectStatus
+                                        text="{path: 'view>priority', formatter: 'formatter.priorityText'}"
+                                        state="{path: 'view>priority', formatter: 'formatter.priorityState'}"/>
+                                </HBox>
+                                <Text text="{view>client}" class="sapUiTinyMarginBottom"/>
+                                <HBox wrap="Wrap" items="{path: 'view>requirements', templateShareable: false}">
+                                    <Text text="{view>skill/name} ≥L{view>requiredLevel}" class="sfChip"/>
+                                </HBox>
+                            </VBox>
+                        </CustomListItem>
+                    </List>
+                </VBox>
+
+                <!-- Project detail + matching -->
+                <VBox class="sfCard" width="100%" visible="{= ${view>/selectedProject} !== null }">
+                    <VBox class="sapUiMediumMargin">
+                        <HBox justifyContent="SpaceBetween" alignItems="Center">
+                            <VBox>
+                                <Title text="{view>/selectedProject/name}" level="H2" titleStyle="H4"/>
+                                <Text text="{view>/selectedProject/client}"/>
+                            </VBox>
+                            <HBox>
+                                <Button icon="sap-icon://edit" type="Transparent" press="onEditProject" tooltip="Edit project"/>
+                                <Button icon="sap-icon://delete" type="Transparent" press="onDeleteProject" tooltip="Delete project" class="sapUiTinyMarginBegin"/>
+                            </HBox>
+                        </HBox>
+
+                        <Title text="Required Skills" level="H3" titleStyle="H6" class="sapUiMediumMarginTop sapUiTinyMarginBottom"/>
+                        <Table items="{view>/selectedProject/requirements}" noDataText="No requirements defined.">
+                            <columns>
+                                <Column><Text text="Skill"/></Column>
+                                <Column hAlign="Center"><Text text="Required Level"/></Column>
+                                <Column hAlign="Center"><Text text="Weight"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{view>skill/name}"/>
+                                        <ObjectStatus text="{view>requiredLevel}" state="{path: 'view>requiredLevel', formatter: 'formatter.proficiencyState'}"/>
+                                        <Text text="{view>weight}" textAlign="Center"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+
+                        <Toolbar class="sapUiMediumMarginTop">
+                            <Title text="Recommended Employees" level="H3" titleStyle="H6"/>
+                            <ToolbarSpacer/>
+                            <Button text="Find Best Employees" icon="sap-icon://search" type="Emphasized" press="onFindBestEmployees"/>
+                        </Toolbar>
+
+                        <VBox visible="{= ${view>/matchResults} === null }" class="sfEmptyState">
+                            <core:Icon src="sap-icon://target-group" size="2rem" class="sapUiTinyMarginBottom"/>
+                            <Text text="Run the matching engine to see ranked recommendations for this project."/>
+                        </VBox>
+
+                        <VBox visible="{= ${view>/matchResults} !== null &amp;&amp; ${view>/matchResults}.length === 0 }" class="sfEmptyState">
+                            <Text text="No employees currently meet the minimum score for this project's requirements."/>
+                        </VBox>
+
+                        <List items="{view>/matchResults}" showSeparators="None">
+                            <CustomListItem class="sfCard {view>cardClass} sapUiTinyMarginBottom">
+                                <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMargin">
+                                    <HBox alignItems="Center">
+                                        <Text text="{= ${view>rank} + 1 }" class="sfMatchRank sapUiTinyMarginEnd"/>
+                                        <VBox>
+                                            <Title text="{view>employee}" level="H4" titleStyle="H6"/>
+                                            <HBox>
+                                                <ObjectStatus text="{path: 'view>rank', formatter: 'formatter.matchStrength'}" state="{path: 'view>rank', formatter: 'formatter.matchStrengthState'}" class="sapUiTinyMarginEnd"/>
+                                                <Text text="Score {view>score} · {view>experience} yrs exp · {view>availability}% available"/>
+                                            </HBox>
+                                        </VBox>
+                                    </HBox>
+                                    <Button text="Allocate" type="Emphasized" press="onAllocateMatch"/>
+                                </HBox>
+                            </CustomListItem>
+                        </List>
+                    </VBox>
+                </VBox>
+
+                <VBox width="100%" class="sfEmptyState" visible="{= ${view>/selectedProject} === null }">
+                    <core:Icon src="sap-icon://project-definition-triangle-2" size="2rem" class="sapUiTinyMarginBottom"/>
+                    <Text text="Select a project from the list to view details and find the best-matched employees."/>
+                </VBox>
+            </HBox>
+        </content>
+
+        <dependents>
+            <Dialog id="projectDialog" title="{view>/dialog/title}" contentWidth="34rem">
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Project Name" required="true"/>
+                        <Input value="{view>/dialog/name}" width="100%"/>
+
+                        <Label text="Client" required="true" class="sapUiSmallMarginTop"/>
+                        <Input value="{view>/dialog/client}" width="100%"/>
+
+                        <Label text="Priority (1 = low, 5 = critical)" class="sapUiSmallMarginTop"/>
+                        <StepInput value="{view>/dialog/priority}" min="1" max="5" width="100%"/>
+
+                        <Label text="Required Skills" class="sapUiSmallMarginTop"/>
+                        <MultiComboBox
+                            id="projectSkillsBox"
+                            items="{view>/allSkills}"
+                            selectedKeys="{view>/dialog/skillIDs}"
+                            selectionChange="onRequirementSkillsChange"
+                            placeholder="Select required skills"
+                            width="100%">
+                            <core:Item key="{view>ID}" text="{view>name}"/>
+                        </MultiComboBox>
+
+                        <VBox visible="{= ${view>/dialog/requirements}.length > 0 }" class="sapUiSmallMarginTop">
+                            <List items="{view>/dialog/requirements}">
+                                <CustomListItem>
+                                    <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="sapUiTinyMargin">
+                                        <Text text="{view>skillName}" width="8rem"/>
+                                        <Label text="Req. Level" class="sapUiTinyMarginBegin"/>
+                                        <StepInput value="{view>requiredLevel}" min="1" max="5" width="6rem"/>
+                                        <Label text="Weight" class="sapUiTinyMarginBegin"/>
+                                        <StepInput value="{view>weight}" min="1" max="3" width="6rem"/>
+                                    </HBox>
+                                </CustomListItem>
+                            </List>
+                        </VBox>
+                    </VBox>
+                </content>
+                <beginButton>
+                    <Button text="Cancel" press="onCloseProjectDialog"/>
+                </beginButton>
+                <endButton>
+                    <Button type="Emphasized" text="Save" press="onSaveProject"/>
+                </endButton>
+            </Dialog>
+
+            <Dialog id="matchAllocateDialog" title="Allocate {view>/matchDialog/employeeName}" contentWidth="22rem">
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Allocation Percentage"/>
+                        <StepInput value="{view>/matchDialog/percent}" min="1" max="100" width="100%"/>
+                    </VBox>
+                </content>
+                <beginButton>
+                    <Button text="Cancel" press="onCloseMatchDialog"/>
+                </beginButton>
+                <endButton>
+                    <Button type="Emphasized" text="Allocate" press="onConfirmAllocateMatch"/>
+                </endButton>
+            </Dialog>
+        </dependents>
+    </Page>
+</mvc:View>

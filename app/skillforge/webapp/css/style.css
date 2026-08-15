@@ -1,8 +1,3 @@
-/* Global Styles */
-.sapUiBody {
-    background-color: #f7f7f7;
-}
-
 /* Card Styles */
 .custom-card {
     border-radius: 8px;
@@ -19,14 +14,6 @@
 .sapMProgressIndicator {
     border-radius: 10px;
     overflow: hidden;
-}
-
-/* Chip Styles */
-.sapMChip {
-    background-color: #e0e0e0;
-    border-radius: 16px;
-    padding: 4px 12px;
-    font-size: 12px;
 }
 
 /* Table Enhancement */
@@ -87,6 +74,113 @@
 
 .status-error {
     color: #e00;
+}
+
+/* ===================================================================
+   SkillForge design layer — shell, cards, KPIs, matching, skill matrix
+   =================================================================== */
+
+.sfToolPage .sapTntToolHeader {
+    background: linear-gradient(90deg, var(--sapBrandColor, #0a6ed1) 0%, var(--sapHighlightColor, #427cac) 100%);
+}
+
+.sfBrandIcon {
+    color: var(--sapButton_Lite_TextColor, #fff);
+    font-size: 1.4rem;
+}
+
+.sfBrandTitle {
+    color: #fff !important;
+    font-weight: 700;
+    letter-spacing: 0.02rem;
+}
+
+/* Page-level scroll container gets breathing room + a soft background wash */
+.sfPage > .sapMPageEnableScrolling {
+    background: var(--sapBackgroundColor);
+}
+
+.sfPageContent {
+    padding: 1rem 1.5rem 2rem;
+    animation: fadeIn 0.4s ease-out;
+}
+
+/* Section headers used above every content block */
+.sfSectionTitle {
+    font-weight: 700;
+    margin: 1.5rem 0 0.75rem;
+}
+
+/* Card surface used for KPI tiles, chart panels, tables, matrix, matching results */
+.sfCard {
+    background: var(--sapTile_Background, var(--sapObjectHeader_Background, #fff));
+    border: 1px solid var(--sapList_BorderColor, #e5e5e5);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    overflow: hidden;
+}
+
+.sfCard:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.sfCard--selected {
+    border-color: var(--sapBrandColor, #0a6ed1);
+    box-shadow: 0 0 0 2px var(--sapBrandColor, #0a6ed1);
+}
+
+.sfKpiRow .sapMGT {
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Skill / requirement chips */
+.sfChip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--sapButton_Lite_Background, #eef2f7);
+    color: var(--sapTextColor, #32363a);
+    border-radius: 999px;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 0.15rem;
+    white-space: nowrap;
+}
+
+/* Match / recommendation cards on the Project matching screen */
+.sfMatchCard {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid var(--sapPositiveColor, #107e3e);
+}
+
+.sfMatchCard--good {
+    border-left-color: var(--sapCriticalColor, #e9730c);
+}
+
+.sfMatchCard--moderate {
+    border-left-color: var(--sapNeutralColor, #6a6d70);
+}
+
+.sfMatchRank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--sapPrimary4, #d1e8ff);
+    color: var(--sapBrandColor, #0a6ed1);
+    font-weight: 700;
+}
+
+/* Empty / loading states */
+.sfEmptyState {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--sapContent_LabelColor, #74777a);
 }
 
 /* Custom Scrollbar */

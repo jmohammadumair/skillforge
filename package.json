@@ -17,7 +17,7 @@
     "watch-allocation-ui": "cds watch --open allocationui/index.html?sap-ui-xx-viewCache=false --livereload false",
     "watch-projects-ui": "cds watch --open projectsui/index.html?sap-ui-xx-viewCache=false --livereload false",
     "watch-matching-ui": "cds watch --open matchingui/index.html?sap-ui-xx-viewCache=false --livereload false",
-    "watch-skillforge": "cds watch --open skillforge.ui.skillforge/index.html?sap-ui-xx-viewCache=false --livereload false"
+    "watch-skillforge": "cds watch --open skillforge.ui/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "private": true,
   "workspaces": [

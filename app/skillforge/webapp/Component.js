@@ -1,10 +1,10 @@
 sap.ui.define([
     "sap/ui/core/UIComponent",
-    "skillforge/ui/skillforge/model/models"
+    "skillforge/ui/model/models"
 ], (UIComponent, models) => {
     "use strict";
 
-    return UIComponent.extend("skillforge.ui.skillforge.Component", {
+    return UIComponent.extend("skillforge.ui.Component", {
         metadata: {
             manifest: "json",
             interfaces: [

@@ -6,6 +6,7 @@ entity Employees {
         email      : String(100);
         experience : Integer;
         allocation : Integer;
+        skills     : Association to many EmployeeSkills on skills.employee = $self;
 }
 
 entity Skills {
@@ -25,6 +26,7 @@ entity Projects {
         name   : String(100);
         client : String(150);
         priority : Integer;
+        requirements : Association to many ProjectRequirements on requirements.project = $self;
 }
 
 entity ProjectRequirements {

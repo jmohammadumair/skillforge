@@ -2,7 +2,7 @@
 
 specVersion: "4.0"
 metadata:
-  name: skillforge.ui.skillforge
+  name: skillforge.ui
 type: application
 server:
   customMiddleware:
